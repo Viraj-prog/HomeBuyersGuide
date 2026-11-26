@@ -62,9 +62,11 @@ public class MainApplication extends Application {
         Label neighborhoodLabel = new Label("Filter by Neighborhood");
         Label propertyValueLabel = new Label("Property Value");
 
+        //TODO: fix map
+
         // -- Map (pins follow the properties shown in the cards) -- //
-        mapPane = new MapPane();
-        mapPane.setProperties(properties.getProperties());
+        //mapPane = new MapPane();
+        //mapPane.setProperties(properties.getProperties());
 
 
         // -- Separators -- //
