@@ -26,6 +26,7 @@ public class MainApplication extends Application {
     private PropertyAssessments properties;
     private PropertyAssessments filteredProperties;
     private ScrollPane scroller;
+    private List<PropertyAssessment> savedProperties = new ArrayList<>();
 
     // map
     private MapPane mapPane;
@@ -96,6 +97,20 @@ public class MainApplication extends Application {
         listViewButton.setToggleGroup(viewToggle);
         mapViewButton.setToggleGroup(viewToggle);
         listViewButton.setSelected(true);
+
+        //view saved
+        Button viewSaved = new Button("Saved Properties");
+        viewSaved.setFocusTraversable(false); //get rid of blue highlight of button.
+
+        viewSaved.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                stage.setScene(new Scene(new VBox()));
+
+            }
+        });
+
+
         // keep one button always selected
         viewToggle.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
             if (newToggle == null) {
@@ -105,7 +120,7 @@ public class MainApplication extends Application {
 
         HBox topSection = new HBox(10);
         topSection.setPadding(new Insets(10));
-        topSection.getChildren().addAll(listViewButton, mapViewButton, searchAddressBar);
+        topSection.getChildren().addAll(listViewButton, mapViewButton, searchAddressBar,viewSaved);
         topSection.setAlignment(Pos.TOP_CENTER);
 
         //Left Section
@@ -125,16 +140,18 @@ public class MainApplication extends Application {
         listViewButton.setOnAction(e -> borderPane.setCenter(scroller));
         mapViewButton.setOnAction(e -> borderPane.setCenter(mapPane));
 
-        Scene scene = new Scene(borderPane, 1200, 600);
+        Scene scene1 = new Scene(borderPane, 1200, 600);
 
         // -- Window/Stage -- //
         stage.setResizable(true);
         stage.setMinHeight(600);
         stage.setMinWidth(1200);
         stage.setTitle("CMPT 305");
-        stage.setScene(scene);
+        stage.setScene(scene1);
         stage.show();
     }
+
+
 
     @Override
     public void stop() {
@@ -353,9 +370,10 @@ public class MainApplication extends Application {
         Text neighborhoodText = new Text(property.getNeighborhood());
         Label addressLabel = new Label(addressStr);
         Button viewPropertyButton = new Button("View");
+        Button savePropertyButton = new Button("Save");
 
         card.getChildren().addAll(addressLabel,neighborhoodText, hBox0);
-        hBox0.getChildren().addAll(assessedValueText,viewPropertyButton);
+        hBox0.getChildren().addAll(assessedValueText,viewPropertyButton,savePropertyButton);
         HBox.setMargin(assessedValueText,new Insets(5,15,0,0));
         VBox.setMargin(hBox0,new Insets(5,0,0,0));
         card.setPadding(new Insets(10));
@@ -374,8 +392,30 @@ public class MainApplication extends Application {
 
         // TODO: Expand button for information about the property
         viewPropertyButton.setOnAction(event ->
-                System.out.println("I was pressed: "+viewPropertyButton.getId())
+                System.out.println("I was pressed: " + viewPropertyButton.getId())
         );
+
+        savePropertyButton.setStyle("-fx-background-color: black;-fx-text-fill: white");
+        savePropertyButton.setEffect(dropShadow);
+        savePropertyButton.setOnAction(new EventHandler<ActionEvent>() {
+
+            @Override
+            public void handle(ActionEvent event) {
+                if (!savedProperties.contains(property)){
+                    savedProperties.add(property);
+                    savePropertyButton.setText("Saved!");
+                    savePropertyButton.setStyle("-fx-background-color: black; -fx-text-fill: green");
+                }else{
+                    savedProperties.remove(property);
+                    savePropertyButton.setText("Save");
+                    savePropertyButton.setStyle("-fx-background-color: black; -fx-text-fill: white");
+                }
+
+            }
+
+        });
+
+
 
         return card;
     }
