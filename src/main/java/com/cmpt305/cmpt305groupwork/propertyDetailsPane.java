@@ -20,15 +20,13 @@ public class propertyDetailsPane extends VBox{
     private PropertyAssessment prop;
 
     // Bookmarked/Favorites lists used in MainApplication.java
-    private List<PropertyAssessment> savedProperties;
-    private PropertyAssessments bookmarkedProperties;
+    private final List<PropertyAssessment> savedProperties;
 
     public propertyDetailsPane(Runnable onBack,
                                List<PropertyAssessment> savedProperties,
                                PropertyAssessments bookmarkedProperties){
         // Saved at initial runtime as aliases to the lists in MainApplication
         this.savedProperties = savedProperties;
-        this.bookmarkedProperties = bookmarkedProperties;
 
         setSpacing(15);
         setPadding(new Insets(20));
@@ -42,20 +40,17 @@ public class propertyDetailsPane extends VBox{
 
         // -- Save Button -- //
         savePropertyButton.setStyle("-fx-background-color: black;-fx-text-fill: white");
-        savePropertyButton.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                if(prop == null) {return;};
-                if (savedProperties.contains(prop)){
-                    savedProperties.remove(prop);
-                    bookmarkedProperties.getProperties().remove(prop);
-                }
-                else{
-                    savedProperties.add(prop);
-                    bookmarkedProperties.getProperties().add(prop);
-                }
-                updateSaveButton();
+        savePropertyButton.setOnAction(event -> {
+            if(prop == null) {return;};
+            if (savedProperties.contains(prop)){
+                savedProperties.remove(prop);
+                bookmarkedProperties.getProperties().remove(prop);
             }
+            else{
+                savedProperties.add(prop);
+                bookmarkedProperties.getProperties().add(prop);
+            }
+            updateSaveButton();
         });
 
         // -- Title -- //

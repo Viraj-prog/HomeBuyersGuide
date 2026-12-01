@@ -9,7 +9,6 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
@@ -31,9 +30,8 @@ public class MainApplication extends Application {
     private PropertyAssessments filteredProperties;
     private ScrollPane scroller;
 
-    private List<PropertyAssessment> savedProperties = new ArrayList<>();
-    private List<VBox> savedPropertyCards = new ArrayList<>();
-    private PropertyAssessments bookmarkedProperties = new PropertyAssessments();
+    private final List<PropertyAssessment> savedProperties = new ArrayList<>();
+    private final PropertyAssessments bookmarkedProperties = new PropertyAssessments();
 
     // map
     private MapPane mapPane;
