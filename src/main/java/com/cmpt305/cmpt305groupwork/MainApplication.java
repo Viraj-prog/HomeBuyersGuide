@@ -75,8 +75,8 @@ public class MainApplication extends Application {
         //TODO: fix map
 
         // -- Map (pins follow the properties shown in the cards) -- //
-        //mapPane = new MapPane();
-        //mapPane.setProperties(properties.getProperties());
+        mapPane = new MapPane();
+        mapPane.setProperties(properties.getProperties());
 
         // -- Details page -- //
         detailsPane = new propertyDetailsPane(
@@ -143,19 +143,13 @@ public class MainApplication extends Application {
         borderPane.setTop(topSection);
         borderPane.setLeft(leftSection);
 
-        listViewButton.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                borderPane.setLeft(leftSection);
-                borderPane.setCenter(scroller);
-            }
+        listViewButton.setOnAction(event -> {
+            borderPane.setLeft(leftSection);
+            borderPane.setCenter(scroller);
         });
-        mapViewButton.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                borderPane.setLeft(leftSection);
-                borderPane.setCenter(scroller);
-            }
+        mapViewButton.setOnAction(event -> {
+            borderPane.setLeft(leftSection);
+            borderPane.setCenter(mapPane);
         });
 
         Scene scene = new Scene(borderPane, 1200, 600);
@@ -166,13 +160,10 @@ public class MainApplication extends Application {
         viewSaved.setFocusTraversable(false); //get rid of blue highlight of button.
         topSection.getChildren().add(viewSaved);
 
-        viewSaved.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                //savedPropertiesPage(borderPane);
-                stage.setScene(savedPropertiesPageV2(stage,scene));
+        viewSaved.setOnAction(event -> {
+            //savedPropertiesPage(borderPane);
+            stage.setScene(savedPropertiesPageV2(stage,scene));
 
-            }
         });
 
         // -- Window/Stage -- //
@@ -433,12 +424,7 @@ public class MainApplication extends Application {
         // -- Save Button -- //
         savePropertyButton.setStyle("-fx-background-color: black;-fx-text-fill: white");
         savePropertyButton.setEffect(dropShadow);
-        savePropertyButton.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                modifyFavorites(savePropertyButton, property);
-            }
-        });
+        savePropertyButton.setOnAction(event -> modifyFavorites(savePropertyButton, property));
 
         // -- Check if save button should already be saved -- //
         if (savedProperties.contains(property)){
@@ -562,12 +548,7 @@ public class MainApplication extends Application {
         propertyList.setMinHeight(500);
 
         root.getChildren().addAll(leftSide,rightSide);
-        backButton.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                stage.setScene(scene);
-            }
-        });
+        backButton.setOnAction(event -> stage.setScene(scene));
 
         return new Scene(root);
     }
