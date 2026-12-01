@@ -92,20 +92,20 @@ public class MainApplication extends Application {
         detailScroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); //removes horizontal scrolling
         detailScroller.setFitToWidth(true);
 
-
         // -- Separators -- //
         Separator sep0 = new Separator();
         Separator sep1 = new Separator();
         sep1.setPadding(new Insets(10));
         Separator sep2 = new Separator();
         sep2.setPadding(new Insets(10));
-        Separator sep3 = new Separator();
 
         // -- Min / Max Budget Boxes -- //
         VBox budgetFilterBox = createBudgetFilterBox(filteredProperties);
 
-        // -- Reset Filters Button -- //
-        Button resetFilters = createResetButton();
+        // -- Reset Filters Buttons -- //
+        Button resetFilters = createResetButton("Reset all Filters", this::resetAll);
+        Button resetNeighborhoodButton = createResetButton("Clear Neighborhood", this::resetNeighborhood);
+        Button resetAddressButton = createResetButton("Clear Address", this::resetAddress);
 
         // -- ComboBoxes -- //
         searchAddressBar = createSearchAddressBar(filteredProperties);
@@ -121,7 +121,6 @@ public class MainApplication extends Application {
         mapViewButton.setToggleGroup(viewToggle);
         listViewButton.setSelected(true);
 
-
         // keep one button always selected
         viewToggle.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
             if (newToggle == null) {
@@ -131,15 +130,16 @@ public class MainApplication extends Application {
 
         HBox topSection = new HBox(10);
         topSection.setPadding(new Insets(10));
-        topSection.getChildren().addAll(listViewButton, mapViewButton, searchAddressBar);
+        topSection.getChildren().addAll(listViewButton, mapViewButton, searchAddressBar, resetAddressButton);
         topSection.setAlignment(Pos.TOP_CENTER);
 
         //Left Section
         VBox leftSection = new VBox();
-        leftSection.getChildren().addAll(sep0,neighborhoodLabel,searchNeighborhoodBar,
+        leftSection.getChildren().addAll(sep0,neighborhoodLabel,searchNeighborhoodBar, resetNeighborhoodButton,
                 sep1,propertyValueLabel,budgetFilterBox,
-                sep2, resetFilters,
-                sep3);
+                sep2, resetFilters
+                );
+        leftSection.setPadding(new Insets(5));
         leftSection.setSpacing(10);
 
         //BorderPane
@@ -310,6 +310,7 @@ public class MainApplication extends Application {
         maxBudgetField = createNumberField("Max Budget: ");
 
         Button applyButton = new Button ("Apply");
+        Button resetBudgetButton = createResetButton("Clear Budget", this::resetBudget);
 
         // Show message if user enters something invalid
         budgetMessage = new Label();
@@ -344,8 +345,11 @@ public class MainApplication extends Application {
         minBudgetField.setOnAction(applyBudget);
         maxBudgetField.setOnAction(applyBudget);
 
-        HBox buttons = new HBox(5, applyButton);
-        return new VBox(5, new Label("Minimum"), minBudgetField, new Label("Maximum"), maxBudgetField, buttons, budgetMessage);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox buttons = new HBox(applyButton, spacer, resetBudgetButton);
+
+        return new VBox(10, new Label("Minimum"), minBudgetField, new Label("Maximum"), maxBudgetField, buttons, budgetMessage);
     }
 
     // Make the textfield digits only
@@ -472,29 +476,33 @@ public class MainApplication extends Application {
 
     }
 
-    // Creates the reset button
-    private Button createResetButton(){
-        Button reset = new Button("Reset All Filters");
-
-        reset.setOnAction(event -> {
-            // reset the filter flags
-            neighborhoodFilter = null;
-            addressFilter = null;
-            budgetMinFilter = -1;
-            budgetMaxFilter = 2000000000;
-
-            // reset ComboBoxes
-            searchAddressBar.setValue(null);
-            searchNeighborhoodBar.setValue(null);
-
-            // reset all boxes
-            System.out.println("Testing");
-            minBudgetField.clear();
-            maxBudgetField.clear();
+    // Reset handling
+    private Button createResetButton(String text, Runnable action){
+        Button button = new Button(text);
+        button.setOnAction(event -> {
+            action.run();
             filterProperties(properties);
         });
-
-        return reset;
+        return button;
+    }
+    private void resetAll(){
+        resetNeighborhood();
+        resetAddress();
+        resetBudget();
+    }
+    private void resetNeighborhood(){
+        neighborhoodFilter = null;
+        searchNeighborhoodBar.setValue(null);
+    }
+    private void resetAddress(){
+        addressFilter = null;
+        searchAddressBar.setValue(null);
+    }
+    private void resetBudget(){
+        budgetMinFilter = -1;
+        budgetMaxFilter = 2000000000;
+        minBudgetField.clear();
+        maxBudgetField.clear();
     }
 
     // Adding/Removing to saved properties
@@ -542,7 +550,7 @@ public class MainApplication extends Application {
         Label propertiesTitle = new Label("Properties");
         TilePane propertyList = createNewCardView(bookmarkedProperties);
         ScrollPane scrollPane = new ScrollPane(propertyList);
-        VBox.setVgrow(scrollPane, Priority.ALWAYS);
+        VBox.setVgrow(scrollPane, Priority.ALWAYS); // makes VBox big
 
         VBox rightSide = new VBox();
         Label propertyValueTitle = new Label("Property Values");
@@ -550,9 +558,9 @@ public class MainApplication extends Application {
         rightSide.getChildren().addAll(propertyValueTitle,barChart);
 
         leftSide.getChildren().addAll(backButton, propertiesTitle, scrollPane);
-        propertyList.setMaxWidth(300);
         leftSide.setMaxWidth(300);
         leftSide.setMinHeight(500);
+        propertyList.setMaxWidth(300);
         propertyList.setMinHeight(500);
 
         root.getChildren().addAll(leftSide,rightSide);
