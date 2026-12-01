@@ -21,7 +21,6 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +37,10 @@ public class MainApplication extends Application {
 
     // map
     private MapPane mapPane;
+
+    // details
+    private propertyDetailsPane detailsPane;
+    private BorderPane borderPane;
 
     // filtered states
     private String neighborhoodFilter = null;
@@ -77,6 +80,8 @@ public class MainApplication extends Application {
         //mapPane = new MapPane();
         //mapPane.setProperties(properties.getProperties());
 
+        // -- Details page -- //
+        detailsPane = new propertyDetailsPane(() -> borderPane.setCenter(scroller));
 
         // -- Separators -- //
         Separator sep0 = new Separator();
@@ -128,7 +133,7 @@ public class MainApplication extends Application {
         leftSection.setSpacing(10);
 
         //BorderPane
-        BorderPane borderPane = new BorderPane();
+        borderPane = new BorderPane();
         borderPane.setCenter(scroller);
         borderPane.setTop(topSection);
         borderPane.setLeft(leftSection);
@@ -417,9 +422,12 @@ public class MainApplication extends Application {
         card.setEffect(dropShadow);
 
         // TODO: Expand button for information about the property
-        viewPropertyButton.setOnAction(event ->
-                System.out.println("I was pressed: " + viewPropertyButton.getId())
-        );
+        viewPropertyButton.setOnAction(event -> {
+                System.out.println("I was pressed: "+viewPropertyButton.getId());
+                System.out.println(property);
+                detailsPane.showProperty(property);
+                borderPane.setCenter(detailsPane);
+        });
 
         savePropertyButton.setStyle("-fx-background-color: black;-fx-text-fill: white");
         savePropertyButton.setEffect(dropShadow);
@@ -509,6 +517,7 @@ public class MainApplication extends Application {
     private boolean loadProperties(){
         // -- PropertyAssessments -- //
         String csvFileName = "Property_Assessment_Data_2026_Small.csv";
+        //csvFileName = "Property_Assessment_Data_2026.csv";
         try{
 
             properties = new PropertyAssessments(csvFileName);
