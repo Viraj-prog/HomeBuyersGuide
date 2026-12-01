@@ -1,7 +1,5 @@
 package com.cmpt305.cmpt305groupwork;
 
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -41,7 +39,7 @@ public class propertyDetailsPane extends VBox{
         // -- Save Button -- //
         savePropertyButton.setStyle("-fx-background-color: black;-fx-text-fill: white");
         savePropertyButton.setOnAction(event -> {
-            if(prop == null) {return;};
+            if(prop == null) {return;}
             if (savedProperties.contains(prop)){
                 savedProperties.remove(prop);
                 bookmarkedProperties.getProperties().remove(prop);
