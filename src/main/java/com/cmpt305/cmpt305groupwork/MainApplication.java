@@ -9,7 +9,12 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.*;
@@ -26,6 +31,10 @@ public class MainApplication extends Application {
     private PropertyAssessments properties;
     private PropertyAssessments filteredProperties;
     private ScrollPane scroller;
+
+    private List<PropertyAssessment> savedProperties = new ArrayList<>();
+    private List<VBox> savedPropertyCards = new ArrayList<>();
+    private PropertyAssessments bookmarkedProperties = new PropertyAssessments();
 
     // map
     private MapPane mapPane;
@@ -96,6 +105,8 @@ public class MainApplication extends Application {
         listViewButton.setToggleGroup(viewToggle);
         mapViewButton.setToggleGroup(viewToggle);
         listViewButton.setSelected(true);
+
+
         // keep one button always selected
         viewToggle.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
             if (newToggle == null) {
@@ -122,10 +133,40 @@ public class MainApplication extends Application {
         borderPane.setTop(topSection);
         borderPane.setLeft(leftSection);
 
-        listViewButton.setOnAction(e -> borderPane.setCenter(scroller));
-        mapViewButton.setOnAction(e -> borderPane.setCenter(mapPane));
+        listViewButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                borderPane.setLeft(leftSection);
+                borderPane.setCenter(scroller);
+            }
+        });
+        mapViewButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                borderPane.setLeft(leftSection);
+                borderPane.setCenter(scroller);
+            }
+        });
+
 
         Scene scene = new Scene(borderPane, 1200, 600);
+
+
+        //view saved
+        Button viewSaved = new Button("Saved Properties");
+
+        viewSaved.setFocusTraversable(false); //get rid of blue highlight of button.
+        topSection.getChildren().add(viewSaved);
+
+        viewSaved.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                //savedPropertiesPage(borderPane);
+                stage.setScene(savedPropertiesPageV2(stage,scene));
+
+            }
+        });
+
 
         // -- Window/Stage -- //
         stage.setResizable(true);
@@ -135,6 +176,8 @@ public class MainApplication extends Application {
         stage.setScene(scene);
         stage.show();
     }
+
+
 
     @Override
     public void stop() {
@@ -353,9 +396,10 @@ public class MainApplication extends Application {
         Text neighborhoodText = new Text(property.getNeighborhood());
         Label addressLabel = new Label(addressStr);
         Button viewPropertyButton = new Button("View");
+        Button savePropertyButton = new Button("Save");
 
         card.getChildren().addAll(addressLabel,neighborhoodText, hBox0);
-        hBox0.getChildren().addAll(assessedValueText,viewPropertyButton);
+        hBox0.getChildren().addAll(assessedValueText,viewPropertyButton,savePropertyButton);
         HBox.setMargin(assessedValueText,new Insets(5,15,0,0));
         VBox.setMargin(hBox0,new Insets(5,0,0,0));
         card.setPadding(new Insets(10));
@@ -374,8 +418,34 @@ public class MainApplication extends Application {
 
         // TODO: Expand button for information about the property
         viewPropertyButton.setOnAction(event ->
-                System.out.println("I was pressed: "+viewPropertyButton.getId())
+                System.out.println("I was pressed: " + viewPropertyButton.getId())
         );
+
+        savePropertyButton.setStyle("-fx-background-color: black;-fx-text-fill: white");
+        savePropertyButton.setEffect(dropShadow);
+
+        savePropertyButton.setOnAction(new EventHandler<ActionEvent>() {
+
+            @Override
+            public void handle(ActionEvent event) {
+                if (!savedProperties.contains(property)){
+                    savedProperties.add(property);
+                    //savedPropertyCards.add(card);
+                    bookmarkedProperties.getProperties().add(property);
+                    savePropertyButton.setText("Saved!");
+                    savePropertyButton.setStyle("-fx-background-color: black; -fx-text-fill: green");
+                }else{
+                    savedProperties.remove(property);
+                    bookmarkedProperties.getProperties().remove(property);
+                    savePropertyButton.setText("Save");
+                    savePropertyButton.setStyle("-fx-background-color: black; -fx-text-fill: white");
+                }
+
+            }
+
+        });
+
+
 
         return card;
     }
@@ -455,6 +525,79 @@ public class MainApplication extends Application {
         }
 
         return true;
+    }
+
+    private void savedPropertiesPage(BorderPane borderPane){
+        VBox leftSide = new VBox();
+        Button backButton = new Button("Back");
+        Text propertiesTitle = new Text("Properties");
+        TilePane propertyList = createNewCardView(bookmarkedProperties);
+        ScrollPane scrollPane = new ScrollPane(propertyList);
+
+        leftSide.getChildren().addAll(propertiesTitle, scrollPane);
+
+
+        borderPane.setLeft(leftSide);
+
+
+
+
+
+    }
+
+    private Scene savedPropertiesPageV2(Stage stage, Scene scene){
+        HBox root = new HBox();
+        VBox leftSide = new VBox();
+        Button backButton = new Button("Back");
+        Label propertiesTitle = new Label("Properties");
+        TilePane propertyList = createNewCardView(bookmarkedProperties);
+        ScrollPane scrollPane = new ScrollPane(propertyList);
+
+        VBox rightSide = new VBox();
+        Label propertyValueTitle = new Label("Property Values");
+        BarChart<String, Number> barChart = createBarChart();
+        rightSide.getChildren().addAll(propertyValueTitle,barChart);
+
+        leftSide.getChildren().addAll(backButton, propertiesTitle, scrollPane);
+        propertyList.setMaxWidth(300);
+        leftSide.setMaxWidth(300);
+        leftSide.setMinHeight(500);
+        propertyList.setMinHeight(500);
+
+        root.getChildren().addAll(leftSide,rightSide);
+        backButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                stage.setScene(scene);
+            }
+        });
+
+        return new Scene(root);
+    }
+
+    private BarChart<String,Number> createBarChart(){
+        CategoryAxis xAxis = new CategoryAxis();
+        xAxis.setLabel("Address");
+        NumberAxis yAxis = new NumberAxis();
+        yAxis.setLabel("Value ($)");
+        yAxis.setLowerBound(-1000);
+        yAxis.setUpperBound(1000);
+        BarChart<String, Number> barChart = new BarChart<>(xAxis, yAxis);
+        barChart.setAnimated(true);
+        barChart.setLegendVisible(true);  // default
+
+        barChart.setMinWidth(200);
+        barChart.setMaxWidth(600);
+
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+
+        for (PropertyAssessment property : savedProperties) {
+            String addressStr = property.getHouseNumber()+" "+property.getStreetName();
+            series.getData().add(new XYChart.Data<>(addressStr, property.getAssessedValue()));
+        }
+
+        barChart.getData().add(series);
+        return barChart;
     }
 
 }
