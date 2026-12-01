@@ -27,7 +27,7 @@ public class propertyDetailsPane extends VBox{
         // -- Title -- //
         addressLabel.setFont(Font.font("System", FontWeight.BOLD, 26));
 
-        // -- Details -- //
+        // -- Details (Grid pane to organize them in rows) -- //
         GridPane details = new GridPane();
         details.setHgap(20);
         details.setVgap(10);

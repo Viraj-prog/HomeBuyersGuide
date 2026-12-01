@@ -16,7 +16,6 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -317,6 +316,12 @@ public class MainApplication extends Application {
         return field;
     }
 
+    // Updated Card View creation
+
+
+
+    // end updated Card view Creation
+
     // Not sure what does yet
     private TilePane createPropertyCardsv2(List<VBox> propertyCards){
         TilePane tmpTilePane = new TilePane();
@@ -446,6 +451,7 @@ public class MainApplication extends Application {
     private boolean loadProperties(){
         // -- PropertyAssessments -- //
         String csvFileName = "Property_Assessment_Data_2026_Small.csv";
+        //csvFileName = "Property_Assessment_Data_2026.csv";
         try{
 
             properties = new PropertyAssessments(csvFileName);
