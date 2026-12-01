@@ -39,6 +39,7 @@ public class MainApplication extends Application {
     // details
     private propertyDetailsPane detailsPane;
     private BorderPane borderPane;
+    private ScrollPane detailScroller;
 
     // filtered states
     private String neighborhoodFilter = null;
@@ -87,6 +88,10 @@ public class MainApplication extends Application {
                 savedProperties,
                 bookmarkedProperties
         );
+        detailScroller = new ScrollPane(detailsPane);
+        detailScroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); //removes horizontal scrolling
+        detailScroller.setFitToWidth(true);
+
 
         // -- Separators -- //
         Separator sep0 = new Separator();
@@ -415,10 +420,11 @@ public class MainApplication extends Application {
         card.setStyle("-fx-background-color: white; -fx-background-radius: 15;");
         card.setEffect(dropShadow);
         viewPropertyButton.setOnAction(event -> {
-                System.out.println("I was pressed: "+viewPropertyButton.getId());
-                System.out.println(property);
+                //System.out.println("I was pressed: "+viewPropertyButton.getId());
+                //System.out.println(property);
                 detailsPane.showProperty(property);
-                borderPane.setCenter(detailsPane);
+                detailScroller.setVvalue(0);
+                borderPane.setCenter(detailScroller);
         });
 
         // -- Save Button -- //

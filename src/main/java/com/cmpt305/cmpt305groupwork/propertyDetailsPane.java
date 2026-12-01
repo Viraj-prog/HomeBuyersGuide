@@ -75,7 +75,7 @@ public class propertyDetailsPane extends VBox{
         // use google maps API to pull an image of the house (in process of getting Key)
         Image image = new Image("file:placeholder.png");
         ImageView home = new ImageView(image);
-        home.setFitWidth(300);
+        home.setFitWidth(500);
         home.setPreserveRatio(true);
 
         return home;
