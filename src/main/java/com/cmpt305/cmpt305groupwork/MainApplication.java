@@ -512,6 +512,7 @@ public class MainApplication extends Application {
         }
     }
 
+    // Load properties
     private boolean loadProperties(){
         // -- PropertyAssessments -- //
         String csvFileName = "Property_Assessment_Data_2026_Small.csv";
@@ -541,6 +542,7 @@ public class MainApplication extends Application {
         Label propertiesTitle = new Label("Properties");
         TilePane propertyList = createNewCardView(bookmarkedProperties);
         ScrollPane scrollPane = new ScrollPane(propertyList);
+        VBox.setVgrow(scrollPane, Priority.ALWAYS);
 
         VBox rightSide = new VBox();
         Label propertyValueTitle = new Label("Property Values");
