@@ -5,6 +5,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.*;
+import javafx.scene.image.*;
 
 import java.util.List;
 
@@ -54,6 +55,9 @@ public class propertyDetailsPane extends VBox{
         // -- Title -- //
         addressLabel.setFont(Font.font("System", FontWeight.BOLD, 26));
 
+        // -- Image -- //
+        ImageView house = pullImage();
+
         // -- Details (Grid pane to organize them in rows) -- //
         GridPane details = new GridPane();
         details.setHgap(20);
@@ -64,7 +68,17 @@ public class propertyDetailsPane extends VBox{
 
         HBox top = new HBox(backButton);
 
-        getChildren().addAll(top, addressLabel, new Separator(), details, savePropertyButton);
+        getChildren().addAll(top, house, addressLabel, new Separator(), details, savePropertyButton);
+    }
+
+    private ImageView pullImage(){
+        // use google maps API to pull an image of the house (in process of getting Key)
+        Image image = new Image("file:placeholder.png");
+        ImageView home = new ImageView(image);
+        home.setFitWidth(300);
+        home.setPreserveRatio(true);
+
+        return home;
     }
 
     private void updateSaveButton(){
