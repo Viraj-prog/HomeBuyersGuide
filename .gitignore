@@ -40,3 +40,6 @@ build/
 
 ### env ###
 api.properties
+
+### Big PropertyAssessment data ###
+Property_Assessment_Data_2026.csv

@@ -16,5 +16,4 @@ public class MapController {
     @FXML
     private StackPane mapContainer;
     private MapView mapView;
-
 }
