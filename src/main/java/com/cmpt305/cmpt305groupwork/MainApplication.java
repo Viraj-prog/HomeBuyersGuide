@@ -81,7 +81,14 @@ public class MainApplication extends Application {
         //mapPane.setProperties(properties.getProperties());
 
         // -- Details page -- //
-        detailsPane = new propertyDetailsPane(() -> borderPane.setCenter(scroller));
+        detailsPane = new propertyDetailsPane(
+                () -> { // Runnable, basically passes the following as a piece of code to the propertyDetailsPane class
+                    filterProperties(properties);   // refreshes buttons, maybe update for a specific propertyCard?
+                    borderPane.setCenter(scroller); // updates borderPane to the scroller instead of the detailsPane.
+                },
+                savedProperties,
+                bookmarkedProperties
+        );
 
         // -- Separators -- //
         Separator sep0 = new Separator();
@@ -153,9 +160,7 @@ public class MainApplication extends Application {
             }
         });
 
-
         Scene scene = new Scene(borderPane, 1200, 600);
-
 
         //view saved
         Button viewSaved = new Button("Saved Properties");
@@ -172,7 +177,6 @@ public class MainApplication extends Application {
             }
         });
 
-
         // -- Window/Stage -- //
         stage.setResizable(true);
         stage.setMinHeight(600);
@@ -181,8 +185,6 @@ public class MainApplication extends Application {
         stage.setScene(scene);
         stage.show();
     }
-
-
 
     @Override
     public void stop() {
@@ -404,6 +406,7 @@ public class MainApplication extends Application {
         Button savePropertyButton = new Button("Save");
 
         card.getChildren().addAll(addressLabel,neighborhoodText, hBox0);
+        hBox0.setSpacing(5);
         hBox0.getChildren().addAll(assessedValueText,viewPropertyButton,savePropertyButton);
         HBox.setMargin(assessedValueText,new Insets(5,15,0,0));
         VBox.setMargin(hBox0,new Insets(5,0,0,0));
@@ -415,13 +418,13 @@ public class MainApplication extends Application {
         dropShadow.setOffsetY(3.0);
         dropShadow.setColor(Color.color(0, 0, 0,0.05));
 
+
+        // -- View Button -- //
         viewPropertyButton.setStyle("-fx-background-color: black;-fx-text-fill: white");
         viewPropertyButton.setEffect(dropShadow);
         viewPropertyButton.setId(idName);
         card.setStyle("-fx-background-color: white; -fx-background-radius: 15;");
         card.setEffect(dropShadow);
-
-        // TODO: Expand button for information about the property
         viewPropertyButton.setOnAction(event -> {
                 System.out.println("I was pressed: "+viewPropertyButton.getId());
                 System.out.println(property);
@@ -429,31 +432,21 @@ public class MainApplication extends Application {
                 borderPane.setCenter(detailsPane);
         });
 
+        // -- Save Button -- //
         savePropertyButton.setStyle("-fx-background-color: black;-fx-text-fill: white");
         savePropertyButton.setEffect(dropShadow);
-
         savePropertyButton.setOnAction(new EventHandler<ActionEvent>() {
-
             @Override
             public void handle(ActionEvent event) {
-                if (!savedProperties.contains(property)){
-                    savedProperties.add(property);
-                    //savedPropertyCards.add(card);
-                    bookmarkedProperties.getProperties().add(property);
-                    savePropertyButton.setText("Saved!");
-                    savePropertyButton.setStyle("-fx-background-color: black; -fx-text-fill: green");
-                }else{
-                    savedProperties.remove(property);
-                    bookmarkedProperties.getProperties().remove(property);
-                    savePropertyButton.setText("Save");
-                    savePropertyButton.setStyle("-fx-background-color: black; -fx-text-fill: white");
-                }
-
+                modifyFavorites(savePropertyButton, property);
             }
-
         });
 
-
+        // -- Check if save button should already be saved -- //
+        if (savedProperties.contains(property)){
+            savePropertyButton.setText("Saved!");
+            savePropertyButton.setStyle("-fx-background-color: black; -fx-text-fill: green");
+        }
 
         return card;
     }
@@ -514,6 +507,21 @@ public class MainApplication extends Application {
         return reset;
     }
 
+    // Adding/Removing to saved properties
+    private void modifyFavorites(Button button, PropertyAssessment prop){
+        if (!savedProperties.contains(prop)){
+            savedProperties.add(prop);
+            bookmarkedProperties.getProperties().add(prop);
+            button.setText("Saved!");
+            button.setStyle("-fx-background-color: black; -fx-text-fill: green");
+        } else{
+            savedProperties.remove(prop);
+            bookmarkedProperties.getProperties().remove(prop);
+            button.setText("Save");
+            button.setStyle("-fx-background-color: black; -fx-text-fill: white");
+        }
+    }
+
     private boolean loadProperties(){
         // -- PropertyAssessments -- //
         String csvFileName = "Property_Assessment_Data_2026_Small.csv";
@@ -534,24 +542,6 @@ public class MainApplication extends Application {
         }
 
         return true;
-    }
-
-    private void savedPropertiesPage(BorderPane borderPane){
-        VBox leftSide = new VBox();
-        Button backButton = new Button("Back");
-        Text propertiesTitle = new Text("Properties");
-        TilePane propertyList = createNewCardView(bookmarkedProperties);
-        ScrollPane scrollPane = new ScrollPane(propertyList);
-
-        leftSide.getChildren().addAll(propertiesTitle, scrollPane);
-
-
-        borderPane.setLeft(leftSide);
-
-
-
-
-
     }
 
     private Scene savedPropertiesPageV2(Stage stage, Scene scene){
