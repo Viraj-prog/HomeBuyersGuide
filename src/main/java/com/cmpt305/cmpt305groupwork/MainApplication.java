@@ -474,6 +474,11 @@ public class MainApplication extends Application {
 
         createPropertyCards(createPropertyCardsList(filteredProperties), cardView);
 
+        // This part filters the points on the map based on the neighbourhood.
+        if (mapPane != null){
+            mapPane.setProperties(filteredProperties.getProperties());
+        }
+
     }
 
     // Reset handling
